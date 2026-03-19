@@ -26,20 +26,6 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
-/*
-//Metodo añadir nuevas marcas
-router.post("/", (req, res) => {
-    // const { nombre, email } = req.body; 
-    conexion.query(`Insert into marcas (nombre_marca) values ("${req.body.nombre_marca}")`,
-        // [nombre, email], // 👈 valores que sustituyen los ?
-        (error, resultado) => {
-            if (error) return res.status(500).send(error);
-            res.json({ mensaje: "Marca de perfume registrada", resultado });
-        }
-    );
-});
-*/
-
 router.post("/", upload.single("img_marca"), (req, res) => {
 
     const { nombre_marca} = req.body;
@@ -57,9 +43,7 @@ router.post("/", upload.single("img_marca"), (req, res) => {
 });
 
 router.get("/", (req, res) => {
-    // const { nombre, email } = req.body; 
-    conexion.query(`Select * from marcas`,
-        // [nombre, email], // 👈 valores que sustituyen los ?
+    conexion.query(`Select * from marcas limit 5`,
         (error, resultado) => {
             if (error) return res.status(500).send(error);
             res.json({ mensaje: "Marcas de perfumes", resultado });

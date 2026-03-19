@@ -53,13 +53,11 @@ inner join genero_perfume as gen on per.id_genero = gen.id_genero`, (error, fila
 });
 
 
-//Metodo añadir nuevos perfumes
 // router.post("/", (req, res) => {
 router.post("/", upload.single("imagen"), (req, res) => {
 
     const { nombre_perfume, precio_decant_3ml, precio_decant_5ml, precio_decant_10ml,
         precio_botella,
-        // imagen_url,
         id_marca, id_genero, id_estatus } = req.body;
     const imagen_url = `perfumes/${req.file.filename}`;
 

@@ -4,6 +4,7 @@ const cors = require("cors");   // 👈 importar cors
 const marcasRoutes = require("./routes/marcas");
 const perfumeRoutes = require("./routes/perfumes");
 const generoRoutes = require("./routes/generos");
+const bycript = require("bcrypt");
 
 app.use(cors());                // 👈 habilita CORS para cualquier origen
 
@@ -11,8 +12,8 @@ app.use(express.json()); //Formato de archivo
 
 // usar rutas
 app.use("/marcas", marcasRoutes);//Obtener el modulo conexion.js
-app.use("/perfumes",perfumeRoutes);
-app.use("/generos",generoRoutes);
+app.use("/perfumes", perfumeRoutes);
+app.use("/generos", generoRoutes);
 
 //Conectar
 // const conexion = require("./conexion"); // 👈 ahora sí
@@ -22,56 +23,26 @@ app.use("/generos",generoRoutes);
 app.use('/uploads', express.static('uploads'));
 
 
+// async function generarHash() {
+//     const pass = await bycript.hash("jairLP99", 10);
+//     console.log("Hash -->" ,pass);
+// }
 
-// app.get("/estudiantes/:id", (req, res) => {
-//     const id = req.params.id;
-//     conexion.query(`SELECT * FROM estudiantes where id_estudiante = ${id}`, (error, filas) => {
-//         if (error) {
-//             res.status(500).send(error);
-//             return;
-//         }
-//         res.json(filas);
-//     });
-// });
 
-// app.post("/estudiantes/add", (req, res) => {
-//     // const { nombre, email } = req.body; 
-//     conexion.query(`Insert into estudiantes (nombre,email) values ("${req.body.nombre}", "${req.body.email}")`,
-//         // [nombre, email], // 👈 valores que sustituyen los ?
-//         (error, resultado) => {
-//             if (error) return res.status(500).send(error);
-//             res.json({ mensaje: "Cliente insertado", resultado });
-//         }
-//     );
-// });
+// (async () => {
+//     const passwordIngresado = "jairLP99"; // prueba
+//     const hash = "$2b$10$VncR/7fXugEXlfUVLsPp2eUVxkRtdPw60lNIAVYoCCAHf5Vd82G.." // pega aquí el hash de tu BD
 
-// app.post("/notas/add", (req, res) => {
-//     // const { nombre, email } = req.body; 
-//     conexion.query(`Insert into notas (id_estudiante,id_curso,nota,fecha) values (${req.body.id_estudiante}, ${req.body.id_curso} , ${req.body.nota}, "${req.body.fecha}")`,
-//         // [nombre, email], // 👈 valores que sustituyen los ?
-//         (error, resultado) => {
-//             if (error) return res.status(500).send(error);
-//             res.json({ mensaje: "Nota insertado", resultado });
-//         }
-//     );
-// });
+//     const valido = await bycript.compare(passwordIngresado, hash);
+
+//     console.log(valido ? "Correcto" : "Incorrecto");
+// })();
 
 
 
-// app.get("/notas/:codigo", (req, res) => {
-//     // const { nmbre, email } = req.body; 
-//     conexion.query(`Select * from notas where id_curso = ${req.params.codigo} and nota > 6`,
-//        (error, filas) => {
-//         if (error) {
-//             res.status(500).send(error);
-//             return;
-//         }
-//         res.json(filas);
-//     });
-// });
-
-
+// generarHash();
 
 app.listen(3000, () => {
+
     console.log("El servidor esta en linea");
 })
