@@ -28,7 +28,22 @@ const upload = multer({ storage });
 
 //Obtener todos los perfumes 
 router.get("/", (req, res) => {
-    conexion.query(`Select
+
+    const { page = 1, limit = 2 } = req.query;
+    const search = req.query.search || "";
+    const offset = (page - 1) * limit;
+
+    const countQuery = 'SELECT COUNT(*) AS total FROM perfumes';
+
+    conexion.query(countQuery, (err, countResult) => {
+        if (err) {
+            return res.status(500).json({ error: err.message });
+        }
+
+        const totalItems = countResult[0].total;
+        const totalPages = Math.ceil(totalItems / limit);
+
+        conexion.query(`Select
          per.id_perfume,
          per.nombre_perfume,
          per.precio_decant_3ml,
@@ -43,19 +58,25 @@ est.descripcion as estatus
 from perfumes per
 inner join marcas as mar on per.id_marca = mar.id_marca
 inner join estatus as est on per.id_estatus = est.id_estatus
-inner join genero_perfume as gen on per.id_genero = gen.id_genero`, (error, filas) => {
-        if (error) {
-            res.status(500).send(error);
-            return;
-        }
-        res.json(filas);
+inner join genero_perfume as gen on per.id_genero = gen.id_genero
+WHERE per.nombre_perfume LIKE ? LIMIT ? OFFSET ?`, [`%${search}%`, parseInt(limit), parseInt(offset)], (error, resultado) => {
+            if (error) {
+                res.status(500).send(error);
+                return;
+            }
+
+            res.json({
+                totalItems,
+                totalPages,
+                currentPage: parseInt(page),
+                items: resultado
+            });
+        });
     });
 });
 
 
-// router.post("/", (req, res) => {
 router.post("/", upload.single("imagen"), (req, res) => {
-
     const { nombre_perfume, precio_decant_3ml, precio_decant_5ml, precio_decant_10ml,
         precio_botella,
         id_marca, id_genero, id_estatus } = req.body;
@@ -91,8 +112,6 @@ router.put("/suspender/:id_perfume", (req, res) => {
     );
 });
 
-
-
 router.put("/restaurar/:id_perfume", (req, res) => {
     const { id_perfume } = req.params;
 
@@ -108,12 +127,12 @@ router.put("/restaurar/:id_perfume", (req, res) => {
 //Cambiar precios de los perfumes
 router.put("/editar/:id_perfume", (req, res) => {
     const { id_perfume } = req.params;
-    const { precio_decant_3ml, precio_decant_5ml, precio_decant_10ml, precio_botella} = req.body;
+    const { precio_decant_3ml, precio_decant_5ml, precio_decant_10ml, precio_botella } = req.body;
 
     conexion.query(`Update perfumes set precio_decant_3ml = ?, precio_decant_5ml = ?, precio_decant_10ml = ?,
          precio_botella = ? where id_perfume = ?`,
-        [precio_decant_3ml, precio_decant_5ml, precio_decant_10ml, precio_botella,id_perfume],
-        (error, resultado) => { 
+        [precio_decant_3ml, precio_decant_5ml, precio_decant_10ml, precio_botella, id_perfume],
+        (error, resultado) => {
             if (error) return res.status(500).send(error);
             res.json({ mensaje: "Perfume Actualizado correctamente", resultado });
         }

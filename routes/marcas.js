@@ -43,13 +43,46 @@ router.post("/", upload.single("img_marca"), (req, res) => {
 });
 
 router.get("/", (req, res) => {
-    conexion.query(`Select * from marcas limit 5`,
-        (error, resultado) => {
-            if (error) return res.status(500).send(error);
-            res.json({ mensaje: "Marcas de perfumes", resultado });
-        }
-    );
+
+  const { page = 1, limit = 6} = req.query; 
+  const offset = (page - 1) * limit;
+
+
+  const countQuery = 'SELECT COUNT(*) AS total FROM marcas';
+  const dataQuery = 'SELECT * FROM marcas LIMIT ? OFFSET ?';
+
+   conexion.query(countQuery, (err, countResult) => {
+    if (err) {
+      return res.status(500).json({ error: err.message });
+    }
+
+    const totalItems = countResult[0].total;
+    const totalPages = Math.ceil(totalItems / limit);
+
+    conexion.query(dataQuery, [parseInt(limit), parseInt(offset)], (err, resultado) => {
+      if (err) {
+        return res.status(500).json({ error: err.message });
+      }
+
+      res.json({
+        totalItems,
+        totalPages,
+        currentPage: parseInt(page),
+        items: resultado
+      });
+    });
+  });
 });
+
+router.get("/select",(req, res) => {
+    conexion.query("Select id_marca,nombre_marca from marcas",
+        (err,resultado) => {
+            if(err) return res.status(500).send(err);
+            res.json({mensaje: "Marcas de perfumes de Smelling Good", resultado});
+        }
+    )
+})
+
 
 
 router.put("/update", (req, res) => {

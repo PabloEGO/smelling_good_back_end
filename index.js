@@ -4,9 +4,11 @@ const cors = require("cors");   // 👈 importar cors
 const marcasRoutes = require("./routes/marcas");
 const perfumeRoutes = require("./routes/perfumes");
 const generoRoutes = require("./routes/generos");
+const userRoutes = require("./routes/users");
 const bycript = require("bcrypt");
 
-app.use(cors());                // 👈 habilita CORS para cualquier origen
+require("dotenv").config();
+app.use(cors()); 
 
 app.use(express.json()); //Formato de archivo
 
@@ -14,12 +16,10 @@ app.use(express.json()); //Formato de archivo
 app.use("/marcas", marcasRoutes);//Obtener el modulo conexion.js
 app.use("/perfumes", perfumeRoutes);
 app.use("/generos", generoRoutes);
+app.use("/users", userRoutes);
 
-//Conectar
-// const conexion = require("./conexion"); // 👈 ahora sí
 
 //Configurar nuestra API para que trabaje para el formato JSON
-
 app.use('/uploads', express.static('uploads'));
 
 
